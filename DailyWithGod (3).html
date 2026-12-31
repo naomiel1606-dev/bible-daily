@@ -1,0 +1,65 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#f6f1e6;--card:#fff;--line:#e3d8c3;--ink:#1f3a2c;--on:#fff;--g:#24503a}
+[data-d]{--bg:#111b15;--card:#19261e;--line:#2d4034;--ink:#eee8da;--g:#8fbf9f;--on:#10201a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 sans-serif;padding:16px 16px 88px}
+h1,h2,h3,q{font-family:serif;font-weight:500;margin:8px 0}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+textarea,.w{width:100%;margin:4px 0}.p{background:var(--g);color:var(--on)}
+label{display:block;padding:5px 0}input[type=checkbox]{accent-color:var(--g);width:18px;height:18px;vertical-align:middle}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line)}
+nav button{flex:1;border:0;font-size:12px;padding:12px 0}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}.grid>*{padding:6px 0;border-radius:9px}
+.ring{width:128px;height:128px;margin:auto;border-radius:50%;display:grid;place-items:center}.ring b{background:var(--card);width:102px;height:102px;border-radius:50%;display:grid;place-items:center;font-size:26px}
+.bars{display:flex;align-items:flex-end;height:100px;gap:2px}.bars i{flex:1;background:var(--g);min-height:2px}
+main{animation:in .25s}@keyframes in{from{opacity:0}}
+#pop{position:fixed;top:35%;left:10%;right:10%;text-align:center;font:26px serif;padding:28px;border-radius:24px;animation:pop 2.2s forwards;pointer-events:none}@keyframes pop{0%{transform:scale(.3);opacity:0}20%{transform:scale(1.08);opacity:1}80%{opacity:1}100%{opacity:0}}
+</style><body><main id="m"></main><nav id="n"></nav><script>
+const $=id=>document.getElementById(id),KEY='dwg';
+let S={done:{},q:{},sec:{},j:{},pr:[],goal:1,dark:0,start:0,rem:['','','','']};
+try{Object.assign(S,JSON.parse(localStorage[KEY]))}catch(e){}
+const save=()=>localStorage[KEY]=JSON.stringify(S);
+const B='Kejadian50,Keluaran40,Imamat27,Bilangan36,Ulangan34,Yosua24,Hakim-hakim21,Rut4,1 Samuel31,2 Samuel24,1 Raja-raja22,2 Raja-raja25,1 Tawarikh29,2 Tawarikh36,Ezra10,Nehemia13,Ester10,Ayub42,Mazmur150,Amsal31,Pengkhotbah12,Kidung Agung8,Yesaya66,Yeremia52,Ratapan5,Yehezkiel48,Daniel12,Hosea14,Yoel3,Amos9,Obaja1,Yunus4,Mikha7,Nahum3,Habakuk3,Zefanya3,Hagai2,Zakharia14,Maleakhi4,Matius28,Markus16,Lukas24,Yohanes21,Kisah Para Rasul28,Roma16,1 Korintus16,2 Korintus13,Galatia6,Efesus6,Filipi4,Kolose4,1 Tesalonika5,2 Tesalonika3,1 Timotius6,2 Timotius4,Titus3,Filemon1,Ibrani13,Yakobus5,1 Petrus5,2 Petrus3,1 Yohanes5,2 Yohanes1,3 Yohanes1,Yudas1,Wahyu22'.split(',').map(s=>{const a=s.match(/^(.*?)(\d+)$/);return[a[1],+a[2]]});
+const V=[['Mazmur 119:105','Firman-Mu menerangi setiap langkahku.','Baca pelan-pelan, lalu pilih satu hal untuk dilakukan.'],['Filipi 4:6','Jangan cemas; bawa semuanya kepada Allah dalam doa dan syukur.','Ubah satu kekhawatiran menjadi doa.'],['Amsal 3:5','Percayalah kepada Tuhan sepenuh hati, jangan hanya bersandar pada pengertianmu.','Serahkan keputusan hari ini kepada-Nya.'],['Matius 6:33','Utamakan Kerajaan Allah, maka kebutuhanmu dicukupkan.','Beri Tuhan waktu pertamamu.'],['Yesaya 41:10','Jangan takut, Allah menyertai dan menguatkanmu.','Kamu tidak berjalan sendirian.'],['Ratapan 3:22-23','Kasih setia Tuhan selalu baru setiap pagi.','Hari kemarin tidak menentukan hari ini.'],['1 Tesalonika 5:18','Mengucap syukurlah dalam segala keadaan.','Tuliskan tiga hal yang kamu syukuri.']];
+const C=['Membaca Alkitab','Berdoa','Menulis renungan','Pujian dan penyembahan','Mengucap syukur','Evaluasi diri'];
+const F=['Ayat yang didapat hari ini','Apa yang Tuhan ajarkan hari ini?','Apa yang perlu diperbaiki?','Hal yang disyukuri','Pokok doa','Jawaban doa'];
+const key=(d=new Date)=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,0)+'-'+String(d.getDate()).padStart(2,0);
+const ago=n=>{const d=new Date;d.setDate(d.getDate()-n);return key(d)};
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const cnt=d=>Object.values(S.done).filter(x=>x==d).length;
+const days=()=>[...new Set(Object.values(S.done))].sort();
+function streak(){const h=new Set(days());let i=h.has(ago(0))?0:1,n=0;while(h.has(ago(i++)))n++;return n}
+function best(){let b=0,n=0,p=0;for(const d of days()){const t=Date.parse(d)/864e5;n=t-p==1?n+1:1;p=t;b=Math.max(b,n)}return b}
+const need=()=>S.goal;
+const pct=()=>{const q=S.q[key()]||[];return Math.round((Math.min(cnt(key())/need(),1)+q.filter(Boolean).length/6)*50)};
+const card=(t,h)=>`<section><h3>${t}</h3>${h}</section>`;
+let tab=0,book=null,mon=0,jd=key();
+function cal(){const d=new Date;d.setDate(1);d.setMonth(d.getMonth()+mon);let h='<div class="grid">'+['Mg','Sn','Sl','Rb','Km','Jm','Sb'].map(x=>`<small>${x}</small>`).join('')+'<span></span>'.repeat(d.getDay());const m=d.getMonth(),title=d.toLocaleDateString('id',{month:'long',year:'numeric'});while(d.getMonth()==m){const k=key(d),c=cnt(k);h+=`<span class="${c>=need()?'p':''}">${d.getDate()}${c&&c<need()||(S.q[k]||[]).some(Boolean)?'•':''}</span>`;d.setDate(d.getDate()+1)}return card(title,h+'</div><button onclick="mon--;draw()">Sebelumnya</button> <button onclick="mon++;draw()">Berikutnya</button><br><small>Blok hijau: target baca tercapai. Titik: ada aktivitas.</small>')}
+const home=()=>{const h=new Date().getHours(),v=V[Math.floor(Date.parse(key())/864e5)%V.length],p=pct();return`<h1>Selamat ${h<11?'pagi':h<15?'siang':h<18?'sore':'malam'}</h1>${new Date().toLocaleDateString('id',{weekday:'long',day:'numeric',month:'long',year:'numeric'})} <button onclick="tab=5;draw()">Pengaturan</button>`+card('Ayat hari ini',`<q>${v[1]}</q><br><small>${v[0]} (parafrase)</small><p>${v[2]}</p>`)+card('Target hari ini',`<div class="ring" style="background:conic-gradient(var(--g) ${p}%,var(--line) 0)"><b>${p}%</b></div><p>Baca ${cnt(key())}/${need()} pasal, saat teduh ${(S.q[key()]||[]).filter(Boolean).length}/6</p>Streak ${streak()} hari`)+cal()};
+function bible(){if(book!==null){const[n,c]=B[book];return`<button onclick="book=null;draw()">Kembali</button><h2>${n}</h2><div class="grid">`+Array.from({length:c},(_,i)=>`<button class="${S.done[book+'-'+(i+1)]?'p':''}" onclick="read('${book}-${i+1}')">${i+1}</button>`).join('')+'</div><div class="w"><select id="ps">'+Array.from({length:c},(_,i)=>`<option>${i+1}</option>`).join('')+'</select> <button class="p" onclick="openP()">Baca online</button></div><small>Tombol angka menandai pasal sudah dibaca. Baca online membuka teks Terjemahan Baru di bible.com.</small>'}
+const all=Object.keys(S.done).length,list=(a,z)=>B.slice(a,z).map(([n,c],i)=>`<button class="w" onclick="book=${a+i};draw();scrollTo(0,0)">${n} ${Object.keys(S.done).filter(k=>k.split('-')[0]==a+i).length}/${c}</button>`).join('');
+const hist=Object.entries(S.done).sort((a,b)=>b[1].localeCompare(a[1])).slice(0,30).map(([k,d])=>{const[b,c]=k.split('-');return`<div>${d}: ${B[b][0]} ${c}</div>`}).join('');
+return`<h2>Alkitab</h2>`+card(`${(all/11.89).toFixed(1)}% (${all}/1189 pasal)`,`<progress class="w" max="1189" value="${all}"></progress><select class="w" onchange="S.goal=+this.value;save();draw()">${[1,2,3,4].map(g=>`<option value="${g}" ${S.goal==g?'selected':''}>${g<4?g+' pasal per hari':'Seluruh Alkitab 1 tahun (4 pasal per hari)'}</option>`).join('')}</select>`)+card('Perjanjian Lama',`<details><summary>39 kitab</summary>${list(0,39)}</details>`)+card('Perjanjian Baru',`<details><summary>27 kitab</summary>${list(39,66)}</details>`)+card('Riwayat bacaan',hist||'Belum ada. Pilih kitab lalu ketuk pasal yang selesai dibaca.')}
+function read(k){const first=!cnt(key());if(S.done[k]){if(!confirm('Hapus tanda sudah dibaca?'))return;delete S.done[k]}else{S.done[k]=key();if(first){document.body.insertAdjacentHTML('beforeend',`<div id="pop" class="p">🔥 ${streak()} hari berturut-turut</div>`);setTimeout(()=>$('pop').remove(),2200)}}save();draw()}
+const BC='GEN,EXO,LEV,NUM,DEU,JOS,JDG,RUT,1SA,2SA,1KI,2KI,1CH,2CH,EZR,NEH,EST,JOB,PSA,PRO,ECC,SNG,ISA,JER,LAM,EZK,DAN,HOS,JOL,AMO,OBA,JON,MIC,NAM,HAB,ZEP,HAG,ZEC,MAL,MAT,MRK,LUK,JHN,ACT,ROM,1CO,2CO,GAL,EPH,PHP,COL,1TH,2TH,1TI,2TI,TIT,PHM,HEB,JAS,1PE,2PE,1JN,2JN,3JN,JUD,REV'.split(',');
+function openP(){window.open('https://www.bible.com/id/bible/306/'+BC[book]+'.'+$('ps').value+'.TB','_blank')}
+const el=()=>(S.sec[key()]||0)+(S.start?Math.floor((Date.now()-S.start)/1000):0);
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,0);
+function timer(){if(S.start){const d=key(new Date(S.start));S.sec[d]=(S.sec[d]||0)+Math.floor((Date.now()-S.start)/1000);S.start=0}else S.start=Date.now();save();draw()}
+function check(i,v){(S.q[key()]=S.q[key()]||[])[i]=v;save()}
+const quiet=()=>`<h2>Saat teduh</h2>`+card('Timer',`<h1 id="t">${fmt(el())}</h1><button class="p" onclick="timer()">${S.start?'Hentikan':'Mulai'}</button>`)+card('Checklist hari ini',C.map((c,i)=>`<label><input type="checkbox" ${(S.q[key()]||[])[i]?'checked':''} onchange="check(${i},this.checked)"> ${c}</label>`).join(''));
+function jr(i,v){(S.j[jd]=S.j[jd]||[])[i]=v;save()}
+function addP(){const t=$('pt').value.trim();if(!t)return;S.pr.unshift({t,c:$('pc').value,d:key()});save();draw()}
+function answer(i){const s=prompt('Tulis kesaksian jawaban doa');if(s===null)return;S.pr[i].a=key();S.pr[i].s=s;save();draw()}
+const journal=()=>`<h2>Jurnal</h2><input type="date" value="${jd}" onchange="jd=this.value||key();draw()">`+card('Tersimpan otomatis',F.map((f,i)=>`<label>${f}<textarea oninput="jr(${i},this.value)">${esc((S.j[jd]||[])[i])}</textarea></label>`).join(''))+card('Riwayat',Object.keys(S.j).sort().reverse().map(d=>`<button class="w" onclick="jd='${d}';draw();scrollTo(0,0)">${d}</button>`).join('')||'Belum ada jurnal.')+card('Pokok doa',`<input id="pt" class="w" placeholder="Pokok doa baru"><select id="pc">${['Pribadi','Keluarga','Pelayanan','Pendidikan','Masa depan'].map(x=>`<option>${x}</option>`).join('')}</select> <button class="p" onclick="addP()">Tambah</button>`+S.pr.map((p,i)=>`<p><b>${esc(p.t)}</b><br><small>${p.c}, sejak ${p.d}</small><br>${p.a?`Dijawab ${p.a}: ${esc(p.s)}`:`<button onclick="answer(${i})">Tandai dijawab</button>`} <button onclick="if(confirm('Hapus doa ini?')){S.pr.splice(${i},1);save();draw()}">Hapus</button></p>`).join(''));
+function stats(){const bars=(n,f)=>{const a=Array.from({length:n},(_,i)=>f(ago(n-1-i))),m=Math.max(1,...a);return`<div class="bars">${a.map(x=>`<i style="height:${x/m*100}%"></i>`).join('')}</div><small>Tertinggi ${Math.round(m)}, kanan = hari ini</small>`};
+const qd=new Set([...Object.keys(S.sec).filter(d=>S.sec[d]),...Object.keys(S.q).filter(d=>S.q[d].some(Boolean))]).size,yr=Object.values(S.done).filter(d=>d.startsWith(key().slice(0,4))).length;
+return'<h2>Statistik</h2>'+card('Ringkasan',[['Total pasal',Object.keys(S.done).length],['Total hari membaca',days().length],['Hari saat teduh',qd],['Total waktu saat teduh',Math.round(Object.values(S.sec).reduce((a,b)=>a+b,0)/60)+' menit'],['Streak saat ini',streak()],['Streak terpanjang',best()],['Target tahunan',(yr/11.89).toFixed(1)+'%']].map(([a,b])=>`<div>${a}: <b>${b}</b></div>`).join(''))+[7,30].map(n=>card(`Pasal, ${n} hari`,bars(n,cnt))+card(`Menit saat teduh, ${n} hari`,bars(n,d=>(S.sec[d]||0)/60))).join('')}
+function setR(){S.rem=[0,1,2,3].map(i=>$('r'+i).value);save();window.Android?(Android.remind(S.rem.join()),alert('Pengingat disimpan')):alert('Notifikasi hanya aktif di Android')}
+function backup(){const s=JSON.stringify(S);$('bk').value=s;window.Android&&Android.share(s)}
+function restore(){try{const o=JSON.parse($('bk').value);if(!o.done||!o.j||!o.pr)throw 0;if(!confirm('Ganti semua data dengan backup ini?'))return;Object.assign(S,o);save();window.Android&&Android.remind(S.rem.join());draw()}catch(e){alert('Teks backup tidak valid')}}
+const settings=()=>'<h2>Pengaturan</h2>'+card('Pengingat harian',['Saat teduh pagi','Baca Alkitab','Doa malam','Motivasi rohani'].map((n,i)=>`<label>${n} <input type="time" id="r${i}" value="${S.rem[i]}"></label>`).join('')+'<small>Kosongkan jam untuk mematikan.</small><br><button class="p" onclick="setR()">Simpan pengingat</button>')+card('Tampilan','<button onclick="S.dark^=1;save();draw()">Ganti mode terang/gelap</button>')+card('Backup dan restore','<button onclick="backup()">Buat backup</button><textarea id="bk" placeholder="Tempel teks backup di sini"></textarea><button onclick="restore()">Pulihkan</button>');
+function draw(){document.documentElement.toggleAttribute('data-d',!!S.dark);$('m').innerHTML=[home,bible,quiet,journal,stats,settings][tab]();$('n').innerHTML=['Beranda','Alkitab','Saat Teduh','Jurnal','Statistik'].map((n,i)=>`<button class="${tab==i?'p':''}" onclick="tab=${i};book=null;draw();scrollTo(0,0)">${n}</button>`).join('')}
+draw();setInterval(()=>{if(S.start&&$('t'))$('t').textContent=fmt(el())},1000);
+</script></body></html>
